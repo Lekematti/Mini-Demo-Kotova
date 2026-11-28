@@ -13,7 +13,7 @@ export interface Site {
   required: Qualification[];
 }
 
-export type ShiftStatus = "assigned" | "uncovered";
+export type ShiftStatus = "assigned" | "uncovered" | "outsourced";
 
 export interface Shift {
   id: string;
@@ -23,6 +23,8 @@ export interface Shift {
   start: number;
   end: number;
   status: ShiftStatus;
+  /** Sairastunut työntekijä, jonka vuoroa tämä alun perin oli */
+  absentWorkerId?: string;
 }
 
 export interface LogEntry {

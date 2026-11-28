@@ -8,10 +8,18 @@ interface Props {
   readonly shifts: Shift[];
   readonly sites: Site[];
   readonly workers: Worker[];
+  readonly selectedShiftId: string | null;
+  readonly onSelectShift: (shiftId: string) => void;
 }
 
-export function WeekView({ shifts, sites, workers }: Props) {
-  const workerById = new Map(workers.map((w) => [w.id, w]));
+export function WeekView({
+  shifts,
+  sites,
+  workers,
+  selectedShiftId,
+  onSelectShift,
+}: Props) {
+  const nameById = new Map(workers.map((w) => [w.id, w.name]));
 
   const shiftsFor = (siteId: string, day: number) =>
     shifts
@@ -46,9 +54,16 @@ export function WeekView({ shifts, sites, workers }: Props) {
                       shift={shift}
                       workerName={
                         shift.workerId
-                          ? (workerById.get(shift.workerId)?.name ?? null)
+                          ? (nameById.get(shift.workerId) ?? null)
                           : null
                       }
+                      absentName={
+                        shift.absentWorkerId
+                          ? (nameById.get(shift.absentWorkerId) ?? null)
+                          : null
+                      }
+                      selected={shift.id === selectedShiftId}
+                      onSelect={onSelectShift}
                     />
                   ))}
                 </td>
