@@ -64,8 +64,8 @@ main > * + * {
 
 .btn--primary {
   color: #fff;
-  background: #2680c2;
-  border-color: #2680c2;
+  background: #1b5f96;
+  border-color: #1b5f96;
 }
 
 .btn--primary:hover:not(:disabled) {
@@ -261,4 +261,45 @@ button.shift-card {
   margin-top: 8px;
   padding-top: 4px;
   border-top: 2px solid #e4e7eb;
+}
+/* Otsikkorivi */
+.app__header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.app__header-row h1 {
+  margin: 0;
+}
+
+/* Muutoslokki */
+.log {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.log__entry {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid #e4e7eb;
+  font-size: 0.85rem;
+}
+
+.log__entry:last-child {
+  border-bottom: none;
+}
+
+.log__time {
+  color: #52606d;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
