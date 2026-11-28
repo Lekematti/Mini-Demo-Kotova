@@ -1,75 +1,75 @@
-# React + TypeScript + Vite
+# Mini-Demo-Kotova: siivousvuorojen työnjohtonäkymä
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Selaimessa toimiva minidemo, joka helpottaa siivousyrityksen työnjohtajan aamun ensimmäistä ongelmaa: työntekijä ilmoittautuu sairaaksi, ja hänen vuoronsa pitää kattaa niin, ettei samalla rikota työaika- tai pätevyyssääntöjä.
 
-Currently, two official plugins are available:
+**Demo:** [Demolinkki](https://lekematti.github.io/Mini-Demo-Kotova/)
+**Lähdekoodi:** [GitHub](https://github.com/Lekematti/Mini-Demo-Kotova)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Demo ei vaadi kirjautumista. Kaikki data on kuvitteellista, eikä sovellus ole yhteydessä mihinkään ulkoiseen järjestelmään.
 
-## React Compiler
+## Ratkaistava ongelma
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Kun joku sairastuu, työnjohtaja selvittää yleensä käsin, kuka voi paikata, kenellä on tarvittava pätevyys ja kuka ei ylitä lepoaika- tai työaikarajoja. Demo tekee selvittelyn puolesta ja jättää päätöksen työnjohtajalle: järjestelmä ehdottaa ja perustelee, ihminen valitsee.
 
-## Expanding the ESLint configuration
+## Kokeile
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+1. Valitse *Poissaolo*-osiossa työntekijä ja paina *Merkitse sairaaksi*.
+2. Hänen vuoronsa muuttuvat punaisiksi (kattamatta), ja ensimmäinen niistä valitaan.
+3. Listassa näkyvät kaikki työntekijät: sopivat ensin, estetyillä syy näkyvissä.
+4. Valitse paikkaaja. Näkymä siirtyy seuraavaan kattamattomaan vuoroon, ja muutos kirjautuu lokiin.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+Valmiit kokeilutapaukset:
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+| Tapaus | Mitä tapahtuu |
+| --- | --- |
+| Aino Virtanen sairaana | Ma ja ke Kamppi: useita sopivia paikkaajia |
+| Jari Nieminen sairaana | Ti Kuulokeskus: ainoa muu pätevä (Sari Koski) on jo töissä samaan aikaan, joten paikkaajaa ei löydy. Tarjolla vuoron siirto muulle päivälle tai ostopalvelu |
+| Jari ja Sari sairaana | Kuulokeskuksen vuoroille ei löydy pätevää tekijää eikä siirtoa, jäljelle jää ostopalvelu |
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+*Palauta demodata* nollaa tilanteen.
 
-```
+## Säännöt
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Säännöt ovat puhtaita funktioita tiedostossa `src/rules.ts`:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+- **Päällekkäisyys:** työntekijää ei voi valita, jos hänellä on samaan aikaan toinen vuoro (esto)
+- **Lepoaika:** vähintään 11 h edellisen tai seuraavan vuoron välissä (esto)
+- **Pätevyys:** kohde voi vaatia avainkortin, hygieniapassin tai kuulovammaisten tilan pätevyyden (esto)
+- **Viikkotyöaika:** raja ylittyy → varoitus, ei estoa
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+Poikkeustilanne ("ei sopivaa paikkaajaa") tarjoaa kaksi vaihtoehtoa: vuoron siirto toiselle arkipäivälle samaan kellonaikaan (jos siellä on kelpaava paikkaaja) tai ostopalvelu.
 
-```
+## Käynnistys paikallisesti
+
+Vaatii Node.js:n (20 tai uudempi).
+
+    npm install
+    npm run dev      # kehityspalvelin
+    npm test         # yksikkötestit
+    npm run build    # tuotantoversio hakemistoon dist/
+
+## Tärkeimmät valinnat
+
+- **Vite + React + TypeScript, ei backendiä.** Demon arvo on työnkulussa ja säännöissä, ei infrastruktuurissa. Staattinen sivusto ei tarvitse tunnuksia, ja demoympäristö on erillään oikeista järjestelmistä jo rakenteensa vuoksi.
+- **Sääntölogiikka erillään käyttöliittymästä** (`rules.ts`, `workflow.ts`, `log.ts`). Funktiot ovat puhtaita, joten ne on helppo testata ja selittää.
+- **Ajat minuutteina viikon alusta.** Päällekkäisyys- ja lepoaikatarkistukset ovat pelkkää laskentaa, eikä Date-olioiden aikavyöhykkeitä tarvitse käsitellä.
+- **Ihminen päättää.** Järjestelmä ei koskaan aseta paikkaajaa itse, vaan työnjohtaja valitsee, ja estetyn valinnan syy näytetään.
+- **Tila `localStorage`:ssa**, jotta selaimen päivitys ei nollaa kokeilua. Rikkinäinen tallennus korvataan demodatalla.
+
+## Testaus
+
+- Yksikkötestit (Vitest) kattavat säännöt (pätevyys, päällekkäisyys, lepoaika rajatapauksineen, viikkoraja), paikkaajien järjestyksen, sairastapauksen tilamuutokset, vuoron siirtoehdotukset ja lokin.
+- Demodata on suunniteltu niin, että testit ajavat sekä helpon että mahdottoman paikkaustapauksen läpi.
+- Käyttöliittymä on testattu käsin työkulun osalta (sairastuminen, paikkaus, siirto, ostopalvelu, reset, rikkinäinen tallennus). Komponenttitestejä tai selainautomaatiota ei ole.
+
+## Keskeneräistä ja rajauksia
+
+- Ei kirjautumista, backendiä, ilmoituksia (SMS/push) eikä palkka- tai työaikalaskentaa.
+- Näkymä kattaa yhden viikon (ma–pe), eikä viikkoja voi selata.
+- Sairasmerkintää ei voi perua yksittäin, vain *Palauta demodata* nollaa kaiken.
+- Säännöt on yksinkertaistettu: viikkotyöaika lasketaan vain näkymän viikosta, eikä yövuoro- tai tauotussääntöjä ole.
+- Mobiilissa taulukko vierii sivusuunnassa. Erillistä mobiiliasettelua ei ole tehty.
+
+## Jatkokehitys
+
+Vuoron siirron hyväksyntä, työntekijöiden vahvistukset ilmoituksella, useamman viikon näkymä ja oikea tietokanta, jolloin useampi työnjohtaja voisi käyttää samaa tilannekuvaa.
