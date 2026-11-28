@@ -2,7 +2,7 @@ const DAYS = ["ma", "ti", "ke", "to", "pe", "la", "su"];
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-function clock(minutes: number): string {
+export function clock(minutes: number): string {
   const inDay = minutes % (24 * 60);
   return `${pad(Math.floor(inDay / 60))}:${pad(inDay % 60)}`;
 }

@@ -10,6 +10,10 @@ const worker = (id: string) => demoWorkers.find((w) => w.id === id)!;
 const shift = (id: string) => demoShifts.find((s) => s.id === id)!;
 const site = (id: string) => demoSites.find((s) => s.id === id)!;
 const codes = (issues: { code: string }[]) => issues.map((i) => i.code);
+export const clock = (minutes: number): string => {
+  const inDay = minutes % (24 * 60);
+  return `${String(Math.floor(inDay / 60)).padStart(2, "0")}:${String(inDay % 60).padStart(2, "0")}`;
+};
 
 // Pienet omat fixturet sääntöjen yksittäisiin tapauksiin
 const testSite: Site = { id: "sx", name: "Testikohde", required: [] };
