@@ -1,7 +1,7 @@
 # Mini-Demo-Kotova: siivousvuorojen työnjohtonäkymä
 
 Selaimessa toimiva minidemo, joka helpottaa siivousyrityksen työnjohtajan aamun ensimmäistä ongelmaa: työntekijä ilmoittautuu sairaaksi, ja hänen vuoronsa pitää kattaa niin, ettei samalla rikota työaika- tai pätevyyssääntöjä.
-
+![CI/CD](https://github.com/Lekematti/Mini-Demo-Kotova/actions/workflows/ci.yml/badge.svg)
 **Demo:** [Demolinkki](https://lekematti.github.io/Mini-Demo-Kotova/)
 **Lähdekoodi:** [GitHub](https://github.com/Lekematti/Mini-Demo-Kotova)
 
