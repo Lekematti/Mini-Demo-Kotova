@@ -1,4 +1,8 @@
 import type { LogEntry, Shift } from "./types";
+import {
+  isOutboxMessage,
+  type OutboxMessage,
+} from "./integrations/notifications";
 
 const KEY = "mini-demo-kotova:v1";
 
@@ -8,10 +12,13 @@ export interface AppState {
   log: LogEntry[];
   /** HR-tuonnin jo käsitellyt externalId:t */
   importedIds: string[];
+  /** Ilmoitusjono */
+  outbox: OutboxMessage[];
 }
 
 type StoredState = Pick<AppState, "shifts" | "sickIds" | "log"> & {
   importedIds?: unknown;
+  outbox?: unknown;
 };
 
 function isValid(value: unknown): value is StoredState {
@@ -37,11 +44,15 @@ export function loadState(): AppState | null {
     const importedIds = Array.isArray(parsed.importedIds)
       ? parsed.importedIds.filter((id): id is string => typeof id === "string")
       : [];
+    const outbox = Array.isArray(parsed.outbox)
+      ? parsed.outbox.filter(isOutboxMessage)
+      : [];
     return {
       shifts: parsed.shifts,
       sickIds: parsed.sickIds,
       log: parsed.log,
       importedIds,
+      outbox,
     };
   } catch {
     return null;

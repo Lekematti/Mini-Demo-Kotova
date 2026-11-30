@@ -363,3 +363,52 @@ button.shift-card {
   font-family: ui-monospace, Consolas, monospace;
   font-size: 0.8rem;
 }
+
+/* Ilmoitusjono */
+.outbox {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  max-height: 340px;
+  overflow-y: auto;
+}
+
+.outbox__item {
+  padding: 8px 0;
+  border-bottom: 1px solid #e4e7eb;
+  font-size: 0.85rem;
+}
+
+.outbox__item:last-child {
+  border-bottom: none;
+}
+
+.outbox__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.outbox__recipient {
+  font-weight: 600;
+}
+
+.outbox__message {
+  margin-top: 2px;
+}
+
+.outbox__meta {
+  margin-top: 2px;
+  font-size: 0.8rem;
+  color: #52606d;
+}
+
+.outbox__item .btn {
+  margin-top: 6px;
+}
+
+.badge--neutral {
+  color: #3e4c59;
+  background: #e4e7eb;
+}

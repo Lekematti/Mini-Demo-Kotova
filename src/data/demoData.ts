@@ -51,10 +51,30 @@ export const demoWorkers: Worker[] = [
 ];
 
 export const demoSites: Site[] = [
-  { id: "s1", name: "Toimisto Kamppi", required: ["keycard"] },
-  { id: "s2", name: "Päiväkoti Pihlaja", required: ["hygiene"] },
-  { id: "s3", name: "Kauppakeskus Itis", required: [] },
-  { id: "s4", name: "Kuulokeskus", required: ["hearing"] },
+  {
+    id: "s1",
+    name: "Toimisto Kamppi",
+    required: ["keycard"],
+    contact: "Heikki Rantanen",
+  },
+  {
+    id: "s2",
+    name: "Päiväkoti Pihlaja",
+    required: ["hygiene"],
+    contact: "Outi Karjalainen",
+  },
+  {
+    id: "s3",
+    name: "Kauppakeskus Itis",
+    required: [],
+    contact: "Ville Aaltonen",
+  },
+  {
+    id: "s4",
+    name: "Kuulokeskus",
+    required: ["hearing"],
+    contact: "Mari Hakala",
+  },
 ];
 
 /**

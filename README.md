@@ -38,6 +38,16 @@ Poissaolot voi tuoda kuvitteellisesta HR-järjestelmästä. Integraatio on tarko
 - Työnjohtaja näkee esikatselun ja vahvistaa tuonnin itse.
 - Simuloitu yhteysvirhe on kokeiltavissa käyttöliittymästä.
 
+### Ilmoitusjono
+
+Kun vuoroon asetetaan paikkaaja tai vuoro siirretään, järjestelmä lisää jonoon simuloidut tekstiviestit paikkaajalle ja kohteen yhteyshenkilölle (ostopalvelutapauksessa vain yhteyshenkilölle). Mitään ei lähetetä oikeasti.
+
+- `MessageGateway`-rajapinnan takana on mock-adapteri (`src/integrations/gatewayMock.ts`), joka epäonnistuu joka kolmannella lähetyksellä. Käyttöliittymästä voi lisäksi simuloida viestipalvelun katkoksen.
+- Viestillä on tila (jonossa / lähetetään / lähetetty / epäonnistui) ja yrityskerrat. Epäonnistunutta voi yrittää uudelleen enintään kolme kertaa, minkä jälkeen se jää lopullisesti epäonnistuneena näkyviin. Automaattista uusintaa ei ole.
+- Samaa viestiä ei voi lisätä jonoon kahdesti (`dedupeKey`).
+- Sivun päivityksessä kesken jääneet lähetykset palautetaan jonoon.
+- Automaattilähetyksen voi kytkeä pois, jolloin työnjohtaja lähettää jonon itse.
+
 ## Säännöt
 
 Säännöt ovat puhtaita funktioita tiedostossa `src/rules.ts`:

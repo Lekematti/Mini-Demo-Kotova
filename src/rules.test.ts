@@ -16,7 +16,12 @@ export const clock = (minutes: number): string => {
 };
 
 // Pienet omat fixturet sääntöjen yksittäisiin tapauksiin
-const testSite: Site = { id: "sx", name: "Testikohde", required: [] };
+const testSite: Site = {
+  id: "sx",
+  name: "Testikohde",
+  required: [],
+  contact: "Testi Yhteyshenkilö",
+};
 const testWorker: Worker = {
   id: "wx",
   name: "Testi",

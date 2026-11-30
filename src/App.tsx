@@ -11,6 +11,7 @@ import { WeekView } from "./components/WeekView";
 import { AbsencePanel } from "./components/AbsencePanel";
 import { AbsenceImport } from "./components/AbsenceImport";
 import { ReplacementList } from "./components/ReplacementList";
+import { OutboxPanel } from "./components/OutboxPanel";
 import { LogPanel } from "./components/LogPanel";
 import {
   assignWorker,
@@ -27,6 +28,12 @@ import {
   applyAbsences,
   type ImportPreview,
 } from "./integrations/absences";
+import {
+  draftsForAssignment,
+  draftsForOutsource,
+  type OutboxMessage,
+} from "./integrations/notifications";
+import { useOutbox } from "./hooks/useOutbox";
 
 const workerById = (id: string | undefined | null) =>
   demoWorkers.find((w) => w.id === id);
@@ -39,6 +46,7 @@ function App() {
         sickIds: [] as string[],
         log: [] as LogEntry[],
         importedIds: [] as string[],
+        outbox: [] as OutboxMessage[],
       },
   );
   const [shifts, setShifts] = useState<Shift[]>(initial.shifts);
@@ -48,10 +56,12 @@ function App() {
   const [selectedId, setSelectedId] = useState<string | null>(
     () => nextUncovered(initial.shifts)?.id ?? null,
   );
+  const outbox = useOutbox(initial.outbox);
+  const outboxMessages = outbox.messages;
 
   useEffect(() => {
-    saveState({ shifts, sickIds, log, importedIds });
-  }, [shifts, sickIds, log, importedIds]);
+    saveState({ shifts, sickIds, log, importedIds, outbox: outboxMessages });
+  }, [shifts, sickIds, log, importedIds, outboxMessages]);
 
   const uncoveredCount = shifts.filter((s) => s.status === "uncovered").length;
   const selectedShift =
@@ -120,33 +130,53 @@ function App() {
   const handleAssign = (workerId: string) => {
     const worker = workerById(workerId);
     if (!selectedShift || !selectedSite || !worker) return;
+    const absent = workerById(selectedShift.absentWorkerId);
     apply(
       assignWorker(shifts, selectedShift.id, workerId),
-      logMessages.assigned(
-        selectedShift,
+      logMessages.assigned(selectedShift, selectedSite, worker, absent),
+    );
+    outbox.enqueue(
+      draftsForAssignment(
+        { ...selectedShift, workerId, status: "assigned" },
         selectedSite,
         worker,
-        workerById(selectedShift.absentWorkerId),
+        absent,
       ),
     );
   };
 
   const handleMove = (option: MoveOption) => {
     if (!selectedShift || !selectedSite) return;
+    const worker = option.candidate.worker;
+    const absent = workerById(selectedShift.absentWorkerId);
     apply(
       moveAndAssign(
         shifts,
         selectedShift.id,
         option.start,
         option.end,
-        option.candidate.worker.id,
+        worker.id,
       ),
       logMessages.moved(
         selectedShift,
         option.start,
         option.end,
         selectedSite,
-        option.candidate.worker,
+        worker,
+      ),
+    );
+    outbox.enqueue(
+      draftsForAssignment(
+        {
+          ...selectedShift,
+          start: option.start,
+          end: option.end,
+          workerId: worker.id,
+          status: "assigned",
+        },
+        selectedSite,
+        worker,
+        absent,
       ),
     );
   };
@@ -157,6 +187,7 @@ function App() {
       outsourceShift(shifts, selectedShift.id),
       logMessages.outsourced(selectedShift, selectedSite),
     );
+    outbox.enqueue(draftsForOutsource(selectedShift, selectedSite));
   };
 
   const handleReset = () => {
@@ -164,6 +195,7 @@ function App() {
     setShifts(demoShifts);
     setSickIds([]);
     setImportedIds([]);
+    outbox.reset();
     setLog(addLogEntry([], logMessages.reset()));
     setSelectedId(null);
   };
@@ -218,6 +250,15 @@ function App() {
               : "Valitse kattamaton vuoro taulukosta."}
           </p>
         )}
+        <OutboxPanel
+          messages={outboxMessages}
+          autoSend={outbox.autoSend}
+          outage={outbox.outage}
+          onAutoSendChange={outbox.setAutoSend}
+          onOutageChange={outbox.setOutage}
+          onSendPending={outbox.sendPending}
+          onSend={outbox.sendOne}
+        />
         <LogPanel log={log} />
       </main>
     </div>

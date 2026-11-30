@@ -11,6 +11,8 @@ export interface Site {
   id: string;
   name: string;
   required: Qualification[];
+  /** Kohteen yhteyshenkilö (kuvitteellinen) */
+  contact: string;
 }
 
 export type ShiftStatus = "assigned" | "uncovered" | "outsourced";
