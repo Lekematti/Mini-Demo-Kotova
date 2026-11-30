@@ -303,3 +303,63 @@ button.shift-card {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+
+/* HR-tuonti */
+.import__intro {
+  margin: 0 0 10px;
+  font-size: 0.9rem;
+  color: #52606d;
+}
+
+.import__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.import__check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+}
+
+.import__error {
+  margin-top: 12px;
+  padding: 8px 12px;
+  background: #fde8e8;
+  border-left: 4px solid #c53030;
+  border-radius: 4px;
+  font-size: 0.9rem;
+}
+
+.import__summary {
+  margin: 12px 0 4px;
+  font-size: 0.9rem;
+}
+
+.import__list {
+  margin: 0 0 8px;
+  padding-left: 18px;
+  font-size: 0.85rem;
+}
+
+.import__list--rejected {
+  color: #9b1c1c;
+}
+
+.import__custom {
+  margin-top: 12px;
+  font-size: 0.9rem;
+}
+
+.import__custom textarea {
+  display: block;
+  width: 100%;
+  min-height: 120px;
+  margin: 8px 0;
+  padding: 8px;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.8rem;
+}

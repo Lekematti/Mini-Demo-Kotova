@@ -6,9 +6,15 @@ export interface AppState {
   shifts: Shift[];
   sickIds: string[];
   log: LogEntry[];
+  /** HR-tuonnin jo käsitellyt externalId:t */
+  importedIds: string[];
 }
 
-function isValid(value: unknown): value is AppState {
+type StoredState = Pick<AppState, "shifts" | "sickIds" | "log"> & {
+  importedIds?: unknown;
+};
+
+function isValid(value: unknown): value is StoredState {
   if (typeof value !== "object" || value === null) return false;
   const v = value as Record<string, unknown>;
   return (
@@ -27,7 +33,16 @@ export function loadState(): AppState | null {
     const raw = localStorage.getItem(KEY);
     if (!raw) return null;
     const parsed: unknown = JSON.parse(raw);
-    return isValid(parsed) ? parsed : null;
+    if (!isValid(parsed)) return null;
+    const importedIds = Array.isArray(parsed.importedIds)
+      ? parsed.importedIds.filter((id): id is string => typeof id === "string")
+      : [];
+    return {
+      shifts: parsed.shifts,
+      sickIds: parsed.sickIds,
+      log: parsed.log,
+      importedIds,
+    };
   } catch {
     return null;
   }

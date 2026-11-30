@@ -9,10 +9,10 @@ const site = (id: string) => demoSites.find((s) => s.id === id)!;
 describe("logMessages", () => {
   it("sick: yksikkö ja monikko", () => {
     expect(logMessages.sick(worker("w1"), 1)).toBe(
-      "Aino Virtanen sairaana: 1 vuoro kattamatta",
+      "Aino Virtanen poissa: 1 vuoro kattamatta",
     );
     expect(logMessages.sick(worker("w1"), 2)).toBe(
-      "Aino Virtanen sairaana: 2 vuoroa kattamatta",
+      "Aino Virtanen poissa: 2 vuoroa kattamatta",
     );
   });
 

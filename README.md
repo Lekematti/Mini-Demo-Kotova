@@ -28,6 +28,16 @@ Valmiit kokeilutapaukset:
 
 *Palauta demodata* nollaa tilanteen.
 
+## Integraatiot (mock)
+
+Poissaolot voi tuoda kuvitteellisesta HR-järjestelmästä. Integraatio on tarkoituksella simuloitu: ei verkkoyhteyksiä, tunnuksia eikä oikeita tietoja.
+
+- `AbsenceSource`-rajapinnan takana on mock-adapteri (`src/integrations/hrMock.ts`). Oikeaan järjestelmään siirtyminen vaihtaisi vain adapterin.
+- Syöte validoidaan rajalla (`parseFeed`): tuntematon työntekijä, virheellinen päivämäärä tai tyyppi, duplikaatti ja viikon ulkopuolinen poissaolo hylätään rivikohtaisesti syineen, eikä yksi huono rivi kaada koko tuontia.
+- Ei aiheuta tuplakirjauksia: jo tuodut `externalId`:t ohitetaan.
+- Työnjohtaja näkee esikatselun ja vahvistaa tuonnin itse.
+- Simuloitu yhteysvirhe on kokeiltavissa käyttöliittymästä.
+
 ## Säännöt
 
 Säännöt ovat puhtaita funktioita tiedostossa `src/rules.ts`:

@@ -1,9 +1,15 @@
 import { useEffect, useState } from "react";
 import "./App.css";
-import { demoShifts, demoSites, demoWorkers } from "./data/demoData";
+import {
+  demoShifts,
+  demoSites,
+  demoWorkers,
+  DEMO_WEEK_START,
+} from "./data/demoData";
 import type { LogEntry, Shift } from "./types";
 import { WeekView } from "./components/WeekView";
 import { AbsencePanel } from "./components/AbsencePanel";
+import { AbsenceImport } from "./components/AbsenceImport";
 import { ReplacementList } from "./components/ReplacementList";
 import { LogPanel } from "./components/LogPanel";
 import {
@@ -16,6 +22,11 @@ import {
 } from "./workflow";
 import { addLogEntry, logMessages } from "./log";
 import { clearState, loadState, saveState } from "./storage";
+import {
+  ABSENCE_TYPE_LABELS,
+  applyAbsences,
+  type ImportPreview,
+} from "./integrations/absences";
 
 const workerById = (id: string | undefined | null) =>
   demoWorkers.find((w) => w.id === id);
@@ -27,18 +38,20 @@ function App() {
         shifts: demoShifts,
         sickIds: [] as string[],
         log: [] as LogEntry[],
+        importedIds: [] as string[],
       },
   );
   const [shifts, setShifts] = useState<Shift[]>(initial.shifts);
   const [sickIds, setSickIds] = useState<string[]>(initial.sickIds);
   const [log, setLog] = useState<LogEntry[]>(initial.log);
+  const [importedIds, setImportedIds] = useState<string[]>(initial.importedIds);
   const [selectedId, setSelectedId] = useState<string | null>(
     () => nextUncovered(initial.shifts)?.id ?? null,
   );
 
   useEffect(() => {
-    saveState({ shifts, sickIds, log });
-  }, [shifts, sickIds, log]);
+    saveState({ shifts, sickIds, log, importedIds });
+  }, [shifts, sickIds, log, importedIds]);
 
   const uncoveredCount = shifts.filter((s) => s.status === "uncovered").length;
   const selectedShift =
@@ -48,9 +61,12 @@ function App() {
     : null;
 
   /** Ottaa uuden vuorolistan käyttöön, kirjaa muutoksen ja siirtyy seuraavaan kattamattomaan vuoroon. */
-  const apply = (next: Shift[], message: string) => {
+  const apply = (next: Shift[], messages: string | string[]) => {
+    const list = Array.isArray(messages) ? messages : [messages];
     setShifts(next);
-    setLog((prev) => addLogEntry(prev, message));
+    setLog((prev) =>
+      list.reduce((acc, message) => addLogEntry(acc, message), prev),
+    );
     setSelectedId(nextUncovered(next)?.id ?? null);
   };
 
@@ -60,6 +76,45 @@ function App() {
     const count = shifts.filter((s) => s.workerId === workerId).length;
     setSickIds((prev) => [...prev, workerId]);
     apply(markSick(shifts, workerId), logMessages.sick(worker, count));
+  };
+
+  const handleImport = (preview: ImportPreview) => {
+    if (preview.accepted.length === 0) return;
+    const { shifts: next, applied } = applyAbsences(shifts, preview.accepted);
+
+    setSickIds((prev) =>
+      Array.from(
+        new Set([...prev, ...preview.accepted.map((a) => a.workerId)]),
+      ),
+    );
+    setImportedIds((prev) => [
+      ...prev,
+      ...preview.accepted.map((a) => a.externalId),
+    ]);
+
+    const messages = applied.flatMap(({ absence, affectedShifts }) => {
+      const worker = workerById(absence.workerId);
+      return worker
+        ? [
+            logMessages.importedAbsence(
+              worker,
+              ABSENCE_TYPE_LABELS[absence.type],
+              absence.startDate,
+              absence.endDate,
+              affectedShifts,
+              absence.externalId,
+            ),
+          ]
+        : [];
+    });
+    messages.push(
+      logMessages.importSummary(
+        preview.accepted.length,
+        preview.rejected.length,
+        preview.skipped.length,
+      ),
+    );
+    apply(next, messages);
   };
 
   const handleAssign = (workerId: string) => {
@@ -108,6 +163,7 @@ function App() {
     clearState();
     setShifts(demoShifts);
     setSickIds([]);
+    setImportedIds([]);
     setLog(addLogEntry([], logMessages.reset()));
     setSelectedId(null);
   };
@@ -129,6 +185,12 @@ function App() {
           sickIds={sickIds}
           uncoveredCount={uncoveredCount}
           onMarkSick={handleMarkSick}
+        />
+        <AbsenceImport
+          workers={demoWorkers}
+          weekStart={DEMO_WEEK_START}
+          importedIds={importedIds}
+          onApply={handleImport}
         />
         <WeekView
           shifts={shifts}
@@ -152,7 +214,7 @@ function App() {
         ) : (
           <p className="hint">
             {uncoveredCount === 0
-              ? "Kaikki vuorot katettu. Merkitse työntekijä sairaaksi kokeillaksesi työnkulkua."
+              ? "Kaikki vuorot katettu. Merkitse työntekijä sairaaksi tai tuo poissaolot kokeillaksesi työnkulkua."
               : "Valitse kattamaton vuoro taulukosta."}
           </p>
         )}

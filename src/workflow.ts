@@ -97,3 +97,16 @@ export function suggestMoves(
   }
   return options;
 }
+
+/** Poissaolo vain tietyille päiville: vain niiden päivien vuorot muuttuvat kattamattomiksi. */
+export function markAbsentOnDays(
+  shifts: Shift[],
+  workerId: string,
+  days: number[],
+): Shift[] {
+  return shifts.map((s) =>
+    s.workerId === workerId && days.includes(dayOf(s.start))
+      ? { ...s, workerId: null, status: "uncovered", absentWorkerId: workerId }
+      : s,
+  );
+}

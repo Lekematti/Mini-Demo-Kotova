@@ -29,7 +29,7 @@ const describe = (shift: Shift, site: Site) =>
 export const logMessages = {
   sick: (worker: Worker, count: number) => {
     const countText = count === 1 ? "1 vuoro" : `${count} vuoroa`;
-    return `${worker.name} sairaana: ${countText} kattamatta`;
+    return `${worker.name} poissa: ${countText} kattamatta`;
   },
 
   assigned: (shift: Shift, site: Site, worker: Worker, absent?: Worker) =>
@@ -48,6 +48,21 @@ export const logMessages = {
 
   outsourced: (shift: Shift, site: Site) =>
     `${describe(shift, site)}: merkitty ostopalveluksi`,
+
+  importedAbsence: (
+    worker: Worker,
+    typeLabel: string,
+    startDate: string,
+    endDate: string,
+    affected: number,
+    externalId: string,
+  ) =>
+    `HR-tuonti ${externalId}: ${worker.name}, ${typeLabel} ${
+      startDate === endDate ? startDate : `${startDate}–${endDate}`
+    }, ${affected} vuoroa kattamatta`,
+
+  importSummary: (accepted: number, rejected: number, skipped: number) =>
+    `HR-tuonti valmis: ${accepted} poissaoloa otettu käyttöön, ${rejected} riviä hylätty, ${skipped} jo tuotu`,
 
   reset: () => "Demodata palautettu",
 };
