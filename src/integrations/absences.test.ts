@@ -114,18 +114,19 @@ describe("parseFeed: päivävälit", () => {
 describe("applyAbsences", () => {
   const accepted = parseDemo().accepted;
 
-  it("muuttaa kattamattomiksi vain poissaolopäivien vuorot", () => {
+  it("muuttaa kattamattomiksi vain poissaolopäivien käynnit", () => {
     const { shifts, applied } = applyAbsences(demoShifts, accepted);
 
-    expect(byId(shifts, "sh4").status).toBe("uncovered"); // Jari ti
-    expect(byId(shifts, "sh10").status).toBe("assigned"); // Jari to säilyy
+    expect(byId(shifts, "sh7").status).toBe("uncovered"); // Jari ti
+    expect(byId(shifts, "sh17").status).toBe("assigned"); // Jari pe säilyy
     expect(byId(shifts, "sh1").status).toBe("uncovered"); // Aino ma
-    expect(byId(shifts, "sh9").status).toBe("assigned"); // Aino ke säilyy
-    expect(byId(shifts, "sh15").status).toBe("uncovered"); // Tomi pe
-    expect(byId(shifts, "sh8").status).toBe("assigned"); // Tomi ke säilyy
+    expect(byId(shifts, "sh2").status).toBe("uncovered"); // Aino ma
+    expect(byId(shifts, "sh12").status).toBe("assigned"); // Aino ke säilyy
+    expect(byId(shifts, "sh18").status).toBe("uncovered"); // Tomi pe
+    expect(byId(shifts, "sh4").status).toBe("assigned"); // Tomi ma säilyy
 
-    expect(applied.map((a) => a.affectedShifts)).toEqual([1, 1, 1]);
-    expect(byId(shifts, "sh4").absentWorkerId).toBe("w4");
+    expect(applied.map((a) => a.affectedShifts)).toEqual([1, 2, 1]);
+    expect(byId(shifts, "sh7").absentWorkerId).toBe("w4");
   });
 
   it("toinen soveltaminen ei muuta mitään", () => {
@@ -136,7 +137,7 @@ describe("applyAbsences", () => {
 
   it("ei muuta alkuperäistä taulukkoa", () => {
     applyAbsences(demoShifts, accepted);
-    expect(byId(demoShifts, "sh4").workerId).toBe("w4");
+    expect(byId(demoShifts, "sh7").workerId).toBe("w4");
   });
 });
 

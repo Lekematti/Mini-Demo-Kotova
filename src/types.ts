@@ -1,17 +1,23 @@
-export type Qualification = "keycard" | "hygiene" | "hearing";
+export type Qualification = "key" | "pets" | "windows";
 
 export interface Worker {
   id: string;
   name: string;
   qualifications: Qualification[];
   weeklyLimitHours: number;
+  /** Asiakaskodit (site-id:t), joissa työntekijä on käynyt aiemmin */
+  knownSiteIds: string[];
 }
 
 export interface Site {
   id: string;
+  /** Asiakaskodin nimi (keksitty) */
   name: string;
+  /** Kaupunginosa: samassa kaupunginosassa siirtymä on lyhyempi */
+  area: string;
+  /** Kotiin vaadittavat ominaisuudet */
   required: Qualification[];
-  /** Kohteen yhteyshenkilö (kuvitteellinen) */
+  /** Asiakas, jolle ilmoitetaan muutoksista (keksitty nimi) */
   contact: string;
 }
 
@@ -25,7 +31,7 @@ export interface Shift {
   start: number;
   end: number;
   status: ShiftStatus;
-  /** Sairastunut työntekijä, jonka vuoroa tämä alun perin oli */
+  /** Poissa oleva työntekijä, jonka käyntiä tämä alun perin oli */
   absentWorkerId?: string;
 }
 

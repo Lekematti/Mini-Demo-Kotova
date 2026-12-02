@@ -4,7 +4,7 @@ import {
   type OutboxMessage,
 } from "./integrations/notifications";
 
-const KEY = "mini-demo-kotova:v1";
+const KEY = "mini-demo-kotova:v2";
 
 export interface AppState {
   shifts: Shift[];

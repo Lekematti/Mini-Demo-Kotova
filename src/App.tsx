@@ -236,6 +236,7 @@ function App() {
             key={selectedShift.id}
             shift={selectedShift}
             site={selectedSite}
+            sites={demoSites}
             workers={demoWorkers}
             shifts={shifts}
             sickIds={sickIds}

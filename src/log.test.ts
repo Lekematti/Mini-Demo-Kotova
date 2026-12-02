@@ -23,8 +23,8 @@ describe("logMessages", () => {
       worker("w2"),
       worker("w1"),
     );
-    expect(msg).toContain("Toimisto Kamppi");
-    expect(msg).toContain("ma 06:00");
+    expect(msg).toContain(site("s1").name);
+    expect(msg).toContain("ma 08:00");
     expect(msg).toContain("Mikko Laine");
     expect(msg).toContain("Aino Virtanen");
   });

@@ -22,9 +22,8 @@ Valmiit kokeilutapaukset:
 
 | Tapaus | Mitä tapahtuu |
 | --- | --- |
-| Aino Virtanen sairaana | Ma ja ke Kamppi: useita sopivia paikkaajia |
-| Jari Nieminen sairaana | Ti Kuulokeskus: ainoa muu pätevä (Sari Koski) on jo töissä samaan aikaan, joten paikkaajaa ei löydy. Tarjolla vuoron siirto muulle päivälle tai ostopalvelu |
-| Jari ja Sari sairaana | Kuulokeskuksen vuoroille ei löydy pätevää tekijää eikä siirtoa, jäljelle jää ostopalvelu |
+| Aino Virtanen sairaana | kolme käyntiä punaiseksi (ma 08:00 Kallio, ma 13:00 Töölö, ke 09:00 Kallio). Ensimmäisen ehdokkaat: Petri Lehto (Sopii, Tuttu siivooja), Mikko Laine ja Jari Nieminen. Tomi Heikkisellä lukee Siirtymäaikaa vain 15 min … vaaditaan 30 min. |
+| Jari Nieminen sairaana | tiistain Tikkurilan käynnille ei löydy ketään. ainoa muu pätevä Sari on lopettanut Tapiolassa 11:45, joten siirtymäaika (15 min < 30 min) estää. Käynnin voi siirtää ke tai pe (to ei käy, Sarilla on silloin sh13). |
 
 *Palauta demodata* nollaa tilanteen.
 
@@ -50,12 +49,16 @@ Kun vuoroon asetetaan paikkaaja tai vuoro siirretään, järjestelmä lisää jo
 
 ## Säännöt
 
-Säännöt ovat puhtaita funktioita tiedostossa `src/rules.ts`:
+Paikkaajan sopivuus arvioidaan puhtailla funktioilla tiedostossa `src/rules.ts`. Valinta estyy, jos jokin seuraavista ehdoista ei täyty:
 
-- **Päällekkäisyys:** työntekijää ei voi valita, jos hänellä on samaan aikaan toinen vuoro (esto)
-- **Lepoaika:** vähintään 11 h edellisen tai seuraavan vuoron välissä (esto)
-- **Pätevyys:** kohde voi vaatia avainkortin, hygieniapassin tai kuulovammaisten tilan pätevyyden (esto)
-- **Viikkotyöaika:** raja ylittyy → varoitus, ei estoa
+- **Pätevyys:** työntekijällä pitää olla kohteen vaatimat pätevyydet: avainluotettu, lemmikkikotikelpoinen tai ikkunanpesu.
+- **Päällekkäisyys:** työntekijällä ei voi olla toista käyntiä samaan aikaan.
+- **Siirtymäaika:** saman päivän käyntien välissä pitää olla vähintään 15 minuuttia samalla alueella tai 30 minuuttia eri alueiden välillä. Tuntemattomasta kohteesta siirtymiseen varataan 30 minuuttia.
+- **Vuorokausilepo:** eri päivien käyntien väliin vaaditaan vähintään 11 tuntia lepoa.
+
+Viikkotyöajan rajan ylittyminen ei estä valintaa, vaan siitä näytetään varoitus.
+
+Paikkaajaehdokkaat järjestetään sopivuuden mukaan: ensin ilman varoituksia sopivat, sitten varoituksen saaneet ja lopuksi estetyt. Saman ryhmän sisällä suositaan kohteessa aiemmin käynyttä työntekijää, sen jälkeen vähiten viikkotunteja tehnyttä ja lopuksi aakkosjärjestystä. Varsinaisen valinnan tekee aina työnjohtaja.
 
 Poikkeustilanne ("ei sopivaa paikkaajaa") tarjoaa kaksi vaihtoehtoa: vuoron siirto toiselle arkipäivälle samaan kellonaikaan (jos siellä on kelpaava paikkaaja) tai ostopalvelu.
 

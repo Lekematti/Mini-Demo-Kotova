@@ -24,3 +24,8 @@ export function formatDuration(minutes: number): string {
   const m = minutes % 60;
   return m === 0 ? `${h} h` : `${h} h ${m} min`;
 }
+
+export const MINUTES_PER_DAY = 24 * 60;
+
+/** Minuuttia viikon alusta -> päivä (0 = ma) */
+export const dayOf = (minutes: number) => Math.floor(minutes / MINUTES_PER_DAY);

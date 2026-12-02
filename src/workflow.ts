@@ -1,15 +1,26 @@
 import type { Shift, Site, Worker } from "./types";
 import { suggestReplacements, type Candidate } from "./rules";
+import { dayOf, MINUTES_PER_DAY } from "./time";
 
-const MINUTES_PER_DAY = 24 * 60;
 export const WORK_DAYS = 5;
 
-export const dayOf = (minutes: number) => Math.floor(minutes / MINUTES_PER_DAY);
-
-/** Sairastunut: kaikki hänen vuoronsa muuttuvat kattamattomiksi. */
+/** Sairastunut: kaikki hänen käyntinsä muuttuvat kattamattomiksi. */
 export function markSick(shifts: Shift[], workerId: string): Shift[] {
   return shifts.map((s) =>
     s.workerId === workerId
+      ? { ...s, workerId: null, status: "uncovered", absentWorkerId: workerId }
+      : s,
+  );
+}
+
+/** Poissaolo vain tietyille päiville: vain niiden päivien käynnit muuttuvat kattamattomiksi. */
+export function markAbsentOnDays(
+  shifts: Shift[],
+  workerId: string,
+  days: number[],
+): Shift[] {
+  return shifts.map((s) =>
+    s.workerId === workerId && days.includes(dayOf(s.start))
       ? { ...s, workerId: null, status: "uncovered", absentWorkerId: workerId }
       : s,
   );
@@ -43,7 +54,7 @@ export function moveAndAssign(
   );
 }
 
-/** Aikaisin alkava kattamaton vuoro (käyttöliittymä siirtyy automaattisesti seuraavaan). */
+/** Aikaisin alkava kattamaton käynti (käyttöliittymä siirtyy automaattisesti seuraavaan). */
 export function nextUncovered(shifts: Shift[]): Shift | undefined {
   return shifts
     .filter((s) => s.status === "uncovered")
@@ -58,14 +69,16 @@ export interface MoveOption {
 }
 
 /**
- * Jos vuoroa ei voi kattaa alkuperäisenä ajankohtana: millä muilla arkipäivillä
+ * Jos käyntiä ei voi kattaa alkuperäisenä ajankohtana: millä muilla arkipäivillä
  * (samaan kellonaikaan) löytyy kelpaava paikkaaja? Palauttaa parhaan ehdokkaan per päivä.
+ * Käytännössä siirrosta pitää sopia asiakkaan kanssa.
  */
 export function suggestMoves(
   shift: Shift,
   site: Site,
   workers: Worker[],
   allShifts: Shift[],
+  sites: Site[],
   excludeIds: string[] = [],
 ): MoveOption[] {
   const currentDay = dayOf(shift.start);
@@ -84,6 +97,7 @@ export function suggestMoves(
       site,
       workers,
       allShifts,
+      sites,
       excludeIds,
     ).find((c) => c.result.ok);
     if (best) {
@@ -96,17 +110,4 @@ export function suggestMoves(
     }
   }
   return options;
-}
-
-/** Poissaolo vain tietyille päiville: vain niiden päivien vuorot muuttuvat kattamattomiksi. */
-export function markAbsentOnDays(
-  shifts: Shift[],
-  workerId: string,
-  days: number[],
-): Shift[] {
-  return shifts.map((s) =>
-    s.workerId === workerId && days.includes(dayOf(s.start))
-      ? { ...s, workerId: null, status: "uncovered", absentWorkerId: workerId }
-      : s,
-  );
 }

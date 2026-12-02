@@ -71,8 +71,8 @@ describe("viestien sisältö", () => {
     expect(new Set(drafts.map((d) => d.dedupeKey)).size).toBe(2);
 
     expect(drafts[0].recipient).toBe("Mikko Laine");
-    expect(drafts[0].message).toContain("Toimisto Kamppi");
-    expect(drafts[0].message).toContain("ma 06:00–14:00");
+    expect(drafts[0].message).toContain(site.name);
+    expect(drafts[0].message).toContain("ma 08:00–12:00");
 
     expect(drafts[1].recipient).toContain(site.contact);
     expect(drafts[1].message).toContain("Mikko Laine");
