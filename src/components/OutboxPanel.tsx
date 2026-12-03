@@ -59,8 +59,8 @@ export function OutboxPanel({
     <section className="panel">
       <h2>Ilmoitusjono (mock)</h2>
       <p className="import__intro">
-        Simuloidut tekstiviestit paikkaajille ja kohteiden yhteyshenkilöille.
-        Mitään ei lähetetä oikeasti.
+        Simuloidut tekstiviestit paikkaajille ja asiakkaille. Mitään ei lähetetä
+        oikeasti.
       </p>
 
       <div className="import__row">
@@ -69,16 +69,16 @@ export function OutboxPanel({
             type="checkbox"
             checked={autoSend}
             onChange={(e) => onAutoSendChange(e.target.checked)}
-          />
-          {" "}Lähetä automaattisesti
+          />{" "}
+          Lähetä automaattisesti
         </label>
         <label className="import__check">
           <input
             type="checkbox"
             checked={outage}
             onChange={(e) => onOutageChange(e.target.checked)}
-          />
-          {" "}Simuloi viestipalvelun katkos
+          />{" "}
+          Simuloi viestipalvelun katkos
         </label>
         <button
           type="button"
@@ -92,7 +92,7 @@ export function OutboxPanel({
 
       {messages.length === 0 ? (
         <p className="hint">
-          Ei ilmoituksia vielä. Ne syntyvät, kun vuoroon asetetaan paikkaaja.
+          Ei ilmoituksia vielä. Ne syntyvät, kun käyntiin asetetaan paikkaaja.
         </p>
       ) : (
         <ul className="outbox">

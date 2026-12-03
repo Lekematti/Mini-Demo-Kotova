@@ -30,7 +30,12 @@ export interface MessageGateway {
   send(message: OutboxMessage): Promise<void>;
 }
 
-const STATUSES = new Set<MessageStatus>(["queued", "sending", "sent", "failed"]);
+const STATUSES = new Set<MessageStatus>([
+  "queued",
+  "sending",
+  "sent",
+  "failed",
+]);
 
 export function isOutboxMessage(value: unknown): value is OutboxMessage {
   if (typeof value !== "object" || value === null) return false;
@@ -114,39 +119,50 @@ export async function attemptSend(
   }
 }
 
-/** Viestit, kun vuoroon on asetettu paikkaaja (myös siirrettyyn vuoroon). */
+/**
+ * Viestit, kun käyntiin on asetettu paikkaaja (myös siirrettyyn käyntiin).
+ * previousRange annettu = käynti on siirretty toiseen aikaan.
+ * Asiakkaalle ei kerrota poissaolon syytä, vain että tekijä vaihtuu.
+ */
 export function draftsForAssignment(
   shift: Shift,
   site: Site,
   worker: Worker,
   absent?: Worker,
+  previousRange?: string,
 ): MessageDraft[] {
   const range = formatRange(shift.start, shift.end);
   const key = `assigned:${shift.id}:${worker.id}:${shift.start}`;
+  const customer = firstName(site.contact);
+  const who = absent
+    ? `${worker.name} (tavallisen siivoojanne ${absent.name} sijasta)`
+    : worker.name;
+  const customerMessage = previousRange
+    ? `Hei ${customer}, käyntinne siirtyy: ${previousRange} → ${range}. Luoksenne tulee ${who}.`
+    : `Hei ${customer}, ${range} luoksenne tulee ${who}.`;
+
   return [
     {
       dedupeKey: `${key}:worker`,
       recipient: worker.name,
-      message: `Hei ${firstName(worker.name)}, sinulle on asetettu vuoro: ${site.name}, ${range}.`,
+      message: `Hei ${firstName(worker.name)}, sinulle on asetettu käynti: ${site.name}, ${range}.`,
     },
     {
       dedupeKey: `${key}:contact`,
       recipient: `${site.contact} (${site.name})`,
-      message: `${site.name}, ${range}: vuoron tekijäksi tulee ${worker.name}${
-        absent ? ` (${absent.name} tilalle)` : ""
-      }.`,
+      message: customerMessage,
     },
   ];
 }
 
-/** Viesti, kun vuoro katetaan ostopalvelulla. */
+/** Viesti asiakkaalle, kun käynnin hoitaa keikkasiivooja. */
 export function draftsForOutsource(shift: Shift, site: Site): MessageDraft[] {
   const range = formatRange(shift.start, shift.end);
   return [
     {
       dedupeKey: `outsourced:${shift.id}:${shift.start}`,
       recipient: `${site.contact} (${site.name})`,
-      message: `${site.name}, ${range}: vuoro katetaan ostopalvelulla. Tekijä ilmoitetaan erikseen.`,
+      message: `Hei ${firstName(site.contact)}, käyntinne ${range} hoitaa keikkasiivooja. Tekijän nimi ilmoitetaan erikseen.`,
     },
   ];
 }

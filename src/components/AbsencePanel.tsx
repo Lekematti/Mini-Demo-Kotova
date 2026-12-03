@@ -54,7 +54,7 @@ export function AbsencePanel({
       </div>
       <p className="absence__summary">
         Sairaana: {sickNames.length > 0 ? sickNames.join(", ") : "ei kukaan"}.{" "}
-        Kattamattomia vuoroja: <strong>{uncoveredCount}</strong>
+        Kattamattomia käyntejä: <strong>{uncoveredCount}</strong>
       </p>
     </section>
   );

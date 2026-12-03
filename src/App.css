@@ -412,3 +412,51 @@ button.shift-card {
   color: #3e4c59;
   background: #e4e7eb;
 }
+
+/* Siivoojakohtainen viikkonäkymä */
+.week-table__meta {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: #52606d;
+  font-variant-numeric: tabular-nums;
+}
+
+.week-table__meta--over {
+  color: #9b1c1c;
+  font-weight: 600;
+}
+
+.week-table__row--uncovered > * {
+  background: #fff7f7;
+}
+
+.tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  border-radius: 4px;
+}
+
+.tag--absent {
+  color: #9b1c1c;
+  background: #fde8e8;
+}
+
+.shift-card__site {
+  font-size: 0.8rem;
+}
+
+.shift-card__status {
+  margin-top: 2px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #c53030;
+}
+
+.shift-card__status--outsourced {
+  color: #7a4b00;
+}

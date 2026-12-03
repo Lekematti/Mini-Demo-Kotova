@@ -28,8 +28,8 @@ const describe = (shift: Shift, site: Site) =>
 
 export const logMessages = {
   sick: (worker: Worker, count: number) => {
-    const countText = count === 1 ? "1 vuoro" : `${count} vuoroa`;
-    return `${worker.name} poissa: ${countText} kattamatta`;
+    const visits = count === 1 ? "1 käynti" : `${count} käyntiä`;
+    return `${worker.name} sairaana: ${visits} kattamatta`;
   },
 
   assigned: (shift: Shift, site: Site, worker: Worker, absent?: Worker) =>
@@ -44,10 +44,10 @@ export const logMessages = {
     site: Site,
     worker: Worker,
   ) =>
-    `${site.name}: vuoro siirretty ${formatRange(shift.start, shift.end)} → ${formatRange(newStart, newEnd)}, ${worker.name} asetettu`,
+    `${site.name}: käynti siirretty ${formatRange(shift.start, shift.end)} → ${formatRange(newStart, newEnd)}, ${worker.name} asetettu`,
 
   outsourced: (shift: Shift, site: Site) =>
-    `${describe(shift, site)}: merkitty ostopalveluksi`,
+    `${describe(shift, site)}: merkitty keikkasiivoojalle`,
 
   importedAbsence: (
     worker: Worker,
@@ -58,8 +58,8 @@ export const logMessages = {
     externalId: string,
   ) =>
     `HR-tuonti ${externalId}: ${worker.name}, ${typeLabel} ${
-      startDate === endDate ? startDate : `${startDate}–${endDate}`
-    }, ${affected} vuoroa kattamatta`,
+      startDate === endDate ? startDate : [startDate, endDate].join("–")
+    }, ${affected} ${affected === 1 ? "käynti" : "käyntiä"} kattamatta`,
 
   importSummary: (accepted: number, rejected: number, skipped: number) =>
     `HR-tuonti valmis: ${accepted} poissaoloa otettu käyttöön, ${rejected} riviä hylätty, ${skipped} jo tuotu`,

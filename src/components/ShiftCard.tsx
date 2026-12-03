@@ -3,7 +3,7 @@ import { clock } from "../time";
 
 interface Props {
   readonly shift: Shift;
-  readonly workerName: string | null;
+  readonly siteName: string;
   readonly absentName: string | null;
   readonly selected: boolean;
   readonly onSelect?: (shiftId: string) => void;
@@ -11,7 +11,7 @@ interface Props {
 
 export function ShiftCard({
   shift,
-  workerName,
+  siteName,
   absentName,
   selected,
   onSelect,
@@ -28,17 +28,13 @@ export function ShiftCard({
     .filter(Boolean)
     .join(" ");
 
-  let label = workerName ?? "–";
-  if (uncovered) {
-    label = "Kattamatta";
-  } else if (outsourced) {
-    label = "Ostopalvelu";
-  }
-  let note = null;
+  let note: string | null = null;
   if (absentName) {
-    note = uncovered || outsourced
-      ? `Sairas: ${absentName}`
-      : `Paikkaa: ${absentName}`;
+    if (uncovered || outsourced) {
+      note = `Poissa: ${absentName}`;
+    } else {
+      note = `Paikkaa: ${absentName}`;
+    }
   }
 
   const content = (
@@ -46,7 +42,13 @@ export function ShiftCard({
       <div className="shift-card__time">
         {clock(shift.start)}–{clock(shift.end)}
       </div>
-      <div className="shift-card__worker">{label}</div>
+      <div className="shift-card__site">{siteName}</div>
+      {uncovered && <div className="shift-card__status">Kattamatta</div>}
+      {outsourced && (
+        <div className="shift-card__status shift-card__status--outsourced">
+          Keikkasiivooja
+        </div>
+      )}
       {note && <div className="shift-card__note">{note}</div>}
     </>
   );

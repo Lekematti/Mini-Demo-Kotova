@@ -65,7 +65,7 @@ describe("enqueueMessages", () => {
 });
 
 describe("viestien sisältö", () => {
-  it("paikkaus: viesti paikkaajalle ja kohteen yhteyshenkilölle", () => {
+  it("paikkaus: viesti paikkaajalle ja asiakkaalle", () => {
     const drafts = draftsForAssignment(shift, site, worker, absent);
     expect(drafts).toHaveLength(2);
     expect(new Set(drafts.map((d) => d.dedupeKey)).size).toBe(2);
@@ -79,16 +79,34 @@ describe("viestien sisältö", () => {
     expect(drafts[1].message).toContain("Aino Virtanen");
   });
 
-  it("paikkaus ilman poissa olevaa ei mainitse tilalle", () => {
-    const drafts = draftsForAssignment(shift, site, worker);
-    expect(drafts[1].message).not.toContain("tilalle");
+  it("asiakasviesti ei kerro poissaolon syytä", () => {
+    const drafts = draftsForAssignment(shift, site, worker, absent);
+    expect(drafts[1].message).not.toMatch(/sairas|loma/i);
   });
 
-  it("ostopalvelu: yksi viesti yhteyshenkilölle", () => {
+  it("paikkaus ilman poissa olevaa ei mainitse aiempaa siivoojaa", () => {
+    const drafts = draftsForAssignment(shift, site, worker);
+    expect(drafts[1].message).not.toContain("sijasta");
+  });
+
+  it("siirto: asiakasviesti kertoo vanhan ja uuden ajan", () => {
+    const drafts = draftsForAssignment(
+      shift,
+      site,
+      worker,
+      absent,
+      "ti 12:00–16:00",
+    );
+    expect(drafts[1].message).toContain("siirtyy");
+    expect(drafts[1].message).toContain("ti 12:00–16:00");
+    expect(drafts[1].message).toContain("ma 08:00–12:00");
+  });
+
+  it("keikkasiivooja: yksi viesti asiakkaalle", () => {
     const drafts = draftsForOutsource(shift, site);
     expect(drafts).toHaveLength(1);
     expect(drafts[0].recipient).toContain(site.contact);
-    expect(drafts[0].message).toContain("ostopalvelulla");
+    expect(drafts[0].message).toContain("keikkasiivooja");
   });
 });
 

@@ -23,6 +23,7 @@ import {
 } from "./workflow";
 import { addLogEntry, logMessages } from "./log";
 import { clearState, loadState, saveState } from "./storage";
+import { formatRange } from "./time";
 import {
   ABSENCE_TYPE_LABELS,
   applyAbsences,
@@ -70,7 +71,7 @@ function App() {
     ? (demoSites.find((s) => s.id === selectedShift.siteId) ?? null)
     : null;
 
-  /** Ottaa uuden vuorolistan käyttöön, kirjaa muutoksen ja siirtyy seuraavaan kattamattomaan vuoroon. */
+  /** Ottaa uuden käyntilistan käyttöön, kirjaa muutoksen ja siirtyy seuraavaan kattamattomaan käyntiin. */
   const apply = (next: Shift[], messages: string | string[]) => {
     const list = Array.isArray(messages) ? messages : [messages];
     setShifts(next);
@@ -177,6 +178,7 @@ function App() {
         selectedSite,
         worker,
         absent,
+        formatRange(selectedShift.start, selectedShift.end),
       ),
     );
   };
@@ -204,12 +206,12 @@ function App() {
     <div className="app">
       <header className="app__header">
         <div className="app__header-row">
-          <h1>Siivousvuorot</h1>
+          <h1>Kotisiivouskäynnit</h1>
           <button type="button" className="btn" onClick={handleReset}>
             Palauta demodata
           </button>
         </div>
-        <p>Demo: kuvitteellinen data, ei oikeita henkilötietoja.</p>
+        <p>Demo: kuvitteellinen data, ei oikeita henkilö- tai osoitetietoja.</p>
       </header>
       <main>
         <AbsencePanel
@@ -228,6 +230,7 @@ function App() {
           shifts={shifts}
           sites={demoSites}
           workers={demoWorkers}
+          sickIds={sickIds}
           selectedShiftId={selectedShift?.id ?? null}
           onSelectShift={setSelectedId}
         />
@@ -247,8 +250,8 @@ function App() {
         ) : (
           <p className="hint">
             {uncoveredCount === 0
-              ? "Kaikki vuorot katettu. Merkitse työntekijä sairaaksi tai tuo poissaolot kokeillaksesi työnkulkua."
-              : "Valitse kattamaton vuoro taulukosta."}
+              ? "Kaikki käynnit katettu. Merkitse siivooja sairaaksi tai tuo poissaolot kokeillaksesi työnkulkua."
+              : "Valitse kattamaton käynti taulukosta."}
           </p>
         )}
         <OutboxPanel
