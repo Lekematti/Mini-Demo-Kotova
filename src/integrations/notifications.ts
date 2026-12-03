@@ -135,7 +135,7 @@ export function draftsForAssignment(
   const key = `assigned:${shift.id}:${worker.id}:${shift.start}`;
   const customer = firstName(site.contact);
   const who = absent
-    ? `${worker.name} (tavallisen siivoojanne ${absent.name} sijasta)`
+    ? `${worker.name} (vakiosiivoojanne ${absent.name} sijasta)`
     : worker.name;
   const customerMessage = previousRange
     ? `Hei ${customer}, käyntinne siirtyy: ${previousRange} → ${range}. Luoksenne tulee ${who}.`
